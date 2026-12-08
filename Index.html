@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio to Text</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eef2ff;margin:0;padding:25px;color:#172554}
+.container{max-width:650px;margin:45px auto;background:white;padding:28px;border-radius:18px;box-shadow:0 8px 30px #0001}
+h1{text-align:center;color:#3730a3}
+p{text-align:center;color:#64748b}
+.upload{border:2px dashed #818cf8;border-radius:14px;padding:35px;text-align:center;margin:25px 0}
+input{max-width:100%}
+button{background:#4f46e5;color:white;border:0;padding:13px 20px;border-radius:9px;cursor:pointer;font-size:16px}
+button:disabled{opacity:.5;cursor:not-allowed}
+#result{width:100%;min-height:180px;margin-top:20px;padding:14px;border:1px solid #cbd5e1;border-radius:10px}
+#status{text-align:center;color:#4338ca}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎙️ Audio to Text</h1>
+<p>Ubah rekaman MP3 dan video MP4 menjadi teks.</p>
+
+<div class="upload">
+<p>Pilih file audio atau video</p>
+<input type="file" id="file" accept="audio/*,video/mp4">
+</div>
+
+<button id="start" onclick="transcribe()">Mulai Transkripsi</button>
+<p id="status">Silakan pilih file terlebih dahulu.</p>
+<textarea id="result" placeholder="Hasil transkripsi akan muncul di sini..." readonly></textarea>
+<br><br>
+<button onclick="downloadText()">Unduh Hasil TXT</button>
+</div>
+
+<script>
+async function transcribe(){
+ const file=document.getElementById('file').files[0];
+ const status=document.getElementById('status');
+ const result=document.getElementById('result');
+ const button=document.getElementById('start');
+
+ if(!file){status.textContent='Pilih file terlebih dahulu.';return;}
+
+ status.textContent='Menyiapkan file...';
+ button.disabled=true;
+
+ try{
+   const form=new FormData();
+   form.append('file',file);
+
+   // Alamat server transkripsi akan dipasang setelah backend dibuat.
+   const response=await fetch('https://ALAMAT-SERVER-ANDA/transcribe',{
+     method:'POST',
+     body:form
+   });
+
+   if(!response.ok) throw new Error('Server belum tersedia.');
+   const data=await response.json();
+   result.value=data.text || 'Tidak ada teks yang ditemukan.';
+   status.textContent='Transkripsi selesai!';
+ }catch(error){
+   status.textContent='Server transkripsi belum dipasang. Kita lanjutkan pengaturannya.';
+ }finally{
+   button.disabled=false;
+ }
+}
+
+function downloadText(){
+ const text=document.getElementById('result').value;
+ if(!text){alert('Belum ada hasil transkripsi.');return;}
+ const blob=new Blob([text],{type:'text/plain'});
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(blob);
+ link.download='hasil-transkripsi.txt';
+ link.click();
+ URL.revokeObjectURL(link.href);
+}
+</script>
+</body>
+</html>
